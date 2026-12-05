@@ -29,6 +29,7 @@ st.set_page_config(
 # ==========================================
 
 DATA_PATH = Path(__file__).parent / "data" / "cancer_des_poumons.csv"
+PCA_VARIANCE_TARGET = 0.90
 
 # ==========================================
 # 3. APPLICATION HEADER
@@ -458,32 +459,33 @@ if st.button("Apply PCA"):
     pca_df = pca_df.fillna(pca_df.mean())
 
     # 2. Standardize the data
-    scaler = StandardScaler()
-    # Select numerical features
     X = pca_df.copy()
-
-    feature_names = X.columns.tolist()
-
     scaler = StandardScaler()
     X_scaled = scaler.fit_transform(X)
 
     pca = PCA()
     X_pca = pca.fit_transform(X_scaled)
 
-    # Save feature names
-    feature_names = X.columns.tolist()
-
-    # Standardization
-    X_scaled = scaler.fit_transform(X)
-
-    # 3. Apply PCA
-    pca = PCA()
-    X_pca = pca.fit_transform(X_scaled)
+    cumulative_variance_ratio = np.cumsum(
+        pca.explained_variance_ratio_
+    )
+    selected_n_components = min(
+        int(np.searchsorted(
+            cumulative_variance_ratio,
+            PCA_VARIANCE_TARGET,
+            side="left"
+        ) + 1),
+        len(cumulative_variance_ratio)
+    )
 
     # Save results
     st.session_state["pca"] = pca
     st.session_state["X_pca"] = X_pca
     st.session_state["pca_columns"] = pca_df.columns.tolist()
+    st.session_state["pca_n_components"] = selected_n_components
+    st.session_state["pca_retained_variance"] = (
+        cumulative_variance_ratio[selected_n_components - 1]
+    )
 
     st.success("PCA applied successfully!")
 
@@ -505,9 +507,9 @@ if "pca" in st.session_state:
         pca.explained_variance_ratio_ * 100
     )
 
-    cumulative_variance = np.cumsum(
-        explained_variance
-    )
+    cumulative_variance = np.cumsum(explained_variance)
+    selected_n_components = st.session_state["pca_n_components"]
+    retained_variance = st.session_state["pca_retained_variance"]
 
     pca_results = pd.DataFrame({
         "Principal Component": [
@@ -524,19 +526,17 @@ if "pca" in st.session_state:
         hide_index=True
     )
 
-    # Kaiser criterion
-    n_components = sum(eigenvalues > 1)
-
-    st.metric(
-        "Components retained (Kaiser Criterion)",
-        n_components
-    )
-
-    st.metric(
-        "Cumulative explained variance",
-        f"{cumulative_variance[n_components-1]:.2f}%"
-        if n_components > 0 else "0%"
-    )
+    col1, col2 = st.columns(2)
+    with col1:
+        st.metric(
+            "Components for 90% variance",
+            selected_n_components
+        )
+    with col2:
+        st.metric(
+            "Variance retained",
+            f"{retained_variance:.2%}"
+        )
 
     # ==========================================
     # 4.2 SCREE PLOT
@@ -567,6 +567,10 @@ if "pca" in st.session_state:
 
     st.pyplot(fig)
     plt.close(fig)
+    st.caption(
+        "The Kaiser line is shown for reference; component selection uses "
+        "the 90% cumulative-variance target."
+    )
 
     # ==========================================
     # 4.3 PCA TRANSFORMED DATA
@@ -575,11 +579,12 @@ if "pca" in st.session_state:
     st.subheader("4.3 Transformed Dataset")
 
     pca_columns = [
-        f"PC{i+1}" for i in range(X_pca.shape[1])
+        f"PC{i+1}"
+        for i in range(st.session_state["pca_n_components"])
     ]
 
     pca_df_result = pd.DataFrame(
-        X_pca,
+        X_pca[:, :st.session_state["pca_n_components"]],
         columns=pca_columns
     )
 
@@ -600,11 +605,12 @@ if "pca" in st.session_state:
     )
 
     # Calculate loadings
+    selected_n_components = st.session_state["pca_n_components"]
     loadings = (
-        pca.components_.T *
-        np.sqrt(pca.explained_variance_)
+        pca.components_[:selected_n_components].T *
+        np.sqrt(pca.explained_variance_[:selected_n_components])
     )
-    
+
     loadings_df = pd.DataFrame(
         loadings,
         index=columns,
@@ -729,6 +735,16 @@ if "X_pca" in st.session_state:
     st.subheader("5.1 Clustering Configuration")
 
     col1, col2 = st.columns(2)
+    X_pca = st.session_state["X_pca"]
+    cumulative_pca_variance = np.cumsum(
+        st.session_state["pca"].explained_variance_ratio_
+    )
+    selected_n_components = st.session_state["pca_n_components"]
+    component_options = list(range(2, X_pca.shape[1] + 1))
+    default_component_count = min(
+        max(selected_n_components, component_options[0]),
+        component_options[-1]
+    )
 
     with col1:
         n_clusters = st.selectbox(
@@ -740,13 +756,21 @@ if "X_pca" in st.session_state:
     with col2:
         n_components_cluster = st.selectbox(
             "PCA components for clustering",
-            options=[2, 3, 4, 5],
-            index=0
+            options=component_options,
+            index=default_component_count - component_options[0],
+            format_func=lambda count: (
+                f"{count} components "
+                f"({cumulative_pca_variance[count - 1]:.1%} variance)"
+            )
         )
 
-    if st.button("Run Clustering", key="run_clustering"):
+    st.caption(
+        f"Default: {default_component_count} components to retain at least "
+        f"{PCA_VARIANCE_TARGET:.0%} of the variance. The 2D plots still show "
+        "only the first two components."
+    )
 
-        X_pca = st.session_state["X_pca"]
+    if st.button("Run Clustering", key="run_clustering"):
 
         X_cluster = X_pca[:, :n_components_cluster]
 
@@ -790,6 +814,10 @@ if "X_pca" in st.session_state:
         st.session_state["kmeans_labels"] = kmeans_labels
         st.session_state["cah_labels"] = cah_labels
         st.session_state["X_cluster"] = X_cluster
+        st.session_state["cluster_n_components"] = n_components_cluster
+        st.session_state["cluster_retained_variance"] = (
+            cumulative_pca_variance[n_components_cluster - 1]
+        )
         st.session_state["kmeans_silhouette"] = kmeans_silhouette
         st.session_state["cah_silhouette"] = cah_silhouette
 
@@ -804,6 +832,12 @@ if "X_pca" in st.session_state:
         kmeans_labels = st.session_state["kmeans_labels"]
         cah_labels = st.session_state["cah_labels"]
         X_cluster = st.session_state["X_cluster"]
+        st.caption(
+            f"These clustering results use "
+            f"{st.session_state['cluster_n_components']} PCs "
+            f"({st.session_state['cluster_retained_variance']:.2%} "
+            "cumulative variance)."
+        )
 
         # --------------------------------------
         # 5.2 K-MEANS CLUSTERING
@@ -1034,42 +1068,29 @@ if "pca" in st.session_state:
 
     pca_model = st.session_state["pca"]
 
-    explained = pca_model.explained_variance_ratio_ * 100
-    cumulative = np.cumsum(explained)
-
-    retained = int(
-        np.sum(pca_model.explained_variance_ > 1)
-    )
+    retained = st.session_state["pca_n_components"]
+    retained_variance = st.session_state["pca_retained_variance"]
 
     col1, col2 = st.columns(2)
 
     with col1:
         st.metric(
-            "Retained Components",
+            "Components for 90% variance",
             retained
         )
 
     with col2:
         st.metric(
-            "Explained Variance",
-            f"{cumulative[retained - 1]:.2f}%"
-            if retained > 0 else "0%"
+            "Variance retained",
+            f"{retained_variance:.2%}"
         )
 
     st.markdown(f"""
     **Interpretation:**
 
-    The PCA transformed the original features into
-    {len(explained)} principal components.
-
-    According to the Kaiser criterion, {retained}
-    components have eigenvalues greater than 1.
-
-    These components explain
-    {cumulative[retained - 1]:.2f}% of the total variance
-    of the dataset.
-    """ if retained > 0 else """
-    No component has an eigenvalue greater than 1.
+    The PCA retains the first {retained} components, which explain
+    {retained_variance:.2%} of the total variance. This is the smallest
+    component count that reaches the {PCA_VARIANCE_TARGET:.0%} target.
     """)
 
 else:

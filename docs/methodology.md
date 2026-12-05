@@ -12,9 +12,9 @@ The project has two ways to explore the data:
    Cell outputs are cleared in the public copy to avoid distributing embedded
    sample records; rerun the notebook to regenerate them.
 
-The two workflows are related, but they do not perform every step in exactly
-the same way. Treat their results as separate analyses unless their
-preprocessing and clustering inputs have been aligned.
+The app and notebook use the same PCA selection rule and default clustering
+representation. The app allows choosing a different component count, so its
+results only match the notebook when the same count and settings are used.
 
 ## Data preparation
 
@@ -24,11 +24,10 @@ notebook fills numeric missing values with the corresponding column mean.
 The app offers missing-value handling as an interactive preprocessing step;
 its PCA workflow also fills numeric missing values with column means.
 
-The notebook converts categorical columns to indicator columns with
-`pandas.get_dummies(..., drop_first=True)` in its clustering preparation, then
-standardizes the resulting features with `StandardScaler`. The app's PCA
-workflow maps `GENDER` to numeric values (`M` = 1, `F` = 0), converts features
-to numeric, fills missing values with column means, and standardizes them.
+For PCA, the notebook maps `GENDER` to numeric values (`M` = 1, `F` = 0),
+fills missing numeric values with column means, and standardizes the features.
+The app's PCA workflow uses the same gender mapping, imputation strategy, and
+standardization.
 
 The raw dataset contains 33 exact duplicate rows. The notebook reports this
 count but does not remove those rows in its documented cleaning and clustering
@@ -45,9 +44,15 @@ before assigning meaning to the signs or magnitudes.
 ## PCA
 
 PCA is run on standardized numeric features to transform them into
-uncorrelated components. The app displays explained variance, component
-loadings, a scree plot, and a correlation circle. PCA is a dimensionality
-reduction and visualization technique; it does not produce a diagnosis.
+uncorrelated components. Both workflows retain the smallest number of
+components that reaches **90% cumulative explained variance**. For the
+bundled dataset this retains 12 of 15 components (93.02%); the first 11
+explain 89.53%. The first two components explain 32.02%, so 2D plots are
+visualizations only and do not represent all information used by clustering.
+
+The app displays explained variance, component loadings, a scree plot, and a
+correlation circle. PCA is a dimensionality reduction and visualization
+technique; it does not produce a diagnosis.
 
 ## Clustering and comparison
 
@@ -56,12 +61,11 @@ The project compares:
 - **K-Means**, configured with a fixed random seed and 10 initializations.
 - **Hierarchical agglomerative clustering (CAH)** using Ward linkage.
 
-The notebook evaluates these algorithms on the standardized encoded feature
-matrix. It uses two clusters for its reported comparison; a two-component PCA
-projection is used for visualization. The app first runs PCA and clusters the
-selected leading components (two components by default). These different
-inputs mean that the app's scores should not be treated as a direct rerun of
-the notebook's scores.
+Both workflows cluster the retained PCA representation (12 components by
+default) and use two clusters for the documented comparison. The app allows
+the number of components to be changed and displays the cumulative variance
+for each choice. The scatter plots show only the first two components, while
+silhouette scores are calculated on the full selected representation.
 
 Both workflows report silhouette scores. The app also reports the Adjusted
 Rand Index (ARI), which measures agreement between the two cluster

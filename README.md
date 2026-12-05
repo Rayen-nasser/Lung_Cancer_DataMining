@@ -15,6 +15,7 @@ unsupervised clustering.
 - Inspect the bundled CSV or upload another CSV in the app.
 - Review dataset structure, missing values, and duplicate rows.
 - Explore correlation and PCA visualizations.
+- Retain the fewest PCA components needed to explain at least 90% of variance.
 - Compare K-Means and hierarchical agglomerative clustering (CAH).
 - Export the original data as CSV or Excel.
 

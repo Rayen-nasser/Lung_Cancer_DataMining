@@ -1,24 +1,24 @@
 # Results and interpretation
 
-The notebook analysis reported the following two-cluster comparison on the
-standardized encoded feature matrix. The notebook outputs were cleared from
-the public copy before publishing; these selected results are retained here:
+Using the minimum number of components that reaches 90% cumulative variance
+(12 PCs, retaining 93.02%), the notebook analysis reports:
 
 | Algorithm | Silhouette score | Cluster sizes |
 |---|---:|---:|
-| K-Means | 0.1358 | 128, 181 |
-| Hierarchical clustering (CAH, Ward linkage) | 0.1259 | 156, 153 |
+| K-Means | 0.1449 | 128, 181 |
+| Hierarchical clustering (CAH, Ward linkage) | 0.1360 | 184, 125 |
 
-The notebook's K-Means score is slightly higher in this run. Both silhouette
-scores are low, suggesting weak separation under this representation and
-configuration. This is not evidence that either algorithm identifies
-lung-cancer cases: the dataset has no diagnosis or target column, and
-unsupervised cluster labels are not clinical labels.
+The first two PCs explain 32.02% of the variance and are used for 2D plots;
+clustering metrics use all 12 retained components. The K-Means score is
+slightly higher in this run. Both silhouette scores remain low, suggesting
+weak separation under this representation and configuration. The scores are
+modestly higher than the earlier full-feature baseline, but this alone does
+not establish that the clusters are meaningful.
 
-The app's default clustering is performed on the first two PCA components,
-whereas the notebook's reported scores use the standardized encoded feature
-matrix. Consequently, app metrics may differ and should not be compared as if
-they came from identical inputs.
+The app and notebook now use the same 90%-variance PCA representation by
+default. The app allows selecting another component count; its scores will
+differ if that setting or other clustering parameters change. Adjusted Rand
+Index between the two default cluster assignments is 0.3558.
 
 ## Saved figures
 
