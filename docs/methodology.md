@@ -61,11 +61,12 @@ The project compares:
 - **K-Means**, configured with a fixed random seed and 10 initializations.
 - **Hierarchical agglomerative clustering (CAH)** using Ward linkage.
 
-Both workflows cluster the retained PCA representation (12 components by
-default) and use two clusters for the documented comparison. The app allows
-the number of components to be changed and displays the cumulative variance
-for each choice. The scatter plots show only the first two components, while
-silhouette scores are calculated on the full selected representation.
+For the main post-PCA results, both workflows cluster the retained PCA
+representation (12 components by default) and use two clusters for the
+documented comparison. The app allows the number of components to be changed
+and displays the cumulative variance for each choice. The post-PCA scatter
+plots show only the first two components, while silhouette scores are
+calculated on the full selected representation.
 
 Both workflows report silhouette scores. The app also reports the Adjusted
 Rand Index (ARI), which measures agreement between the two cluster
@@ -77,6 +78,12 @@ features) and after PCA (the retained components). Each algorithm is fitted
 independently in each feature space. The relative score change is
 `(score_after - score_before) / score_before`; it describes this run only and
 is not a statistical significance test.
+
+The notebook now displays the pre-PCA K-Means and CAH results before the PCA
+section. Those models and their silhouette scores use all 15 standardized
+features. Their scatter plots show only `AGE` and `SMOKING`, while the Ward
+dendrogram uses the full feature set; the 2D plots are visual projections and
+do not show every dimension used by the clustering algorithms.
 
 ## Reproducibility
 

@@ -20,19 +20,27 @@ Relative change is calculated as `(score_after - score_before) / score_before`.
 The positive changes indicate a modest increase in silhouette score for this
 run; they do not prove that the clusters are meaningful.
 
-The first two PCs explain 32.02% of the variance and are used for 2D plots;
-clustering metrics use all 12 retained components. The K-Means score is
-slightly higher in this run. Both silhouette scores remain low, suggesting
-weak separation under this representation and configuration. The scores are
-modestly higher than the earlier full-feature baseline, but this alone does
-not establish that the clusters are meaningful.
+The notebook shows the pre-PCA K-Means and CAH charts before the PCA analysis.
+The models use all 15 standardized features; their 2D scatter plots display
+only `AGE` and `SMOKING`, and the CAH dendrogram uses all 15 features. The
+scatter plots are therefore projections, not the full clustering space.
 
-The app and notebook now use the same 90%-variance PCA representation by
-default. The app allows selecting another component count; its scores will
-differ if that setting or other clustering parameters change. Adjusted Rand
-Index between the two default cluster assignments is 0.3558.
+The post-PCA cluster scatter plots use the first two PCs, which explain 32.02%
+of the variance; clustering metrics use all 12 retained components. The
+K-Means score is slightly higher in this run. Both silhouette scores remain
+low, suggesting weak separation under this representation and configuration.
+The scores are modestly higher than the earlier full-feature baseline, but
+this alone does not establish that the clusters are meaningful.
+
+For their post-PCA results, the app and notebook use the same 90%-variance PCA
+representation by default. The app allows selecting another component count;
+its scores will differ if that setting or other clustering parameters change.
+Adjusted Rand Index between the two default cluster assignments is 0.3558.
 
 ## Saved figures
+
+The static clustering figures below show the post-PCA results. The notebook
+also contains pre-PCA charts in its clustering section before PCA.
 
 ### Clustering algorithm comparison
 
