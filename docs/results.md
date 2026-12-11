@@ -8,6 +8,18 @@ Using the minimum number of components that reaches 90% cumulative variance
 | K-Means | 0.1449 | 128, 181 |
 | Hierarchical clustering (CAH, Ward linkage) | 0.1360 | 184, 125 |
 
+The silhouette scores before and after PCA, with each algorithm fitted
+independently in each feature space, are:
+
+| Algorithm | Before PCA | After PCA | Relative change |
+|---|---:|---:|---:|
+| K-Means | 0.1358 | 0.1449 | +6.66% |
+| CAH (Ward linkage) | 0.1259 | 0.1360 | +8.02% |
+
+Relative change is calculated as `(score_after - score_before) / score_before`.
+The positive changes indicate a modest increase in silhouette score for this
+run; they do not prove that the clusters are meaningful.
+
 The first two PCs explain 32.02% of the variance and are used for 2D plots;
 clustering metrics use all 12 retained components. The K-Means score is
 slightly higher in this run. Both silhouette scores remain low, suggesting

@@ -54,10 +54,10 @@ installed. Its data-loading cell uses the relative path
 `../../data/cancer_des_poumons.csv`; run the notebook with its working
 directory set to `src/notebooks`.
 
-The notebook and app have related but not identical workflows. In particular,
-the notebook's clustering comparison uses the standardized feature matrix,
-while the app clusters selected PCA components. See
-[the methodology](docs/methodology.md) before comparing their scores.
+The notebook and app use the same preprocessing and 90%-variance PCA default
+for clustering. The app allows selecting another number of components, so
+compare scores only when the component count and clustering settings match.
+See [the methodology](docs/methodology.md) for details.
 
 ## Repository layout
 

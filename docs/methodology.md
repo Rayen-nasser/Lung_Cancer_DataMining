@@ -8,9 +8,9 @@ The project has two ways to explore the data:
    CSV, inspecting and preprocessing it, viewing plots, running PCA and
    clustering, and exporting the original dataset.
 2. The Jupyter notebook
-   (`src/notebooks/01_data_exploration.ipynb`) records a step-by-step analysis.
-   Cell outputs are cleared in the public copy to avoid distributing embedded
-   sample records; rerun the notebook to regenerate them.
+   (`src/notebooks/01_data_exploration.ipynb`) records a step-by-step analysis
+   and contains saved outputs from the bundled dataset. Re-run the notebook to
+   regenerate outputs after changing the data or analysis.
 
 The app and notebook use the same PCA selection rule and default clustering
 representation. The app allows choosing a different component count, so its
@@ -71,6 +71,12 @@ Both workflows report silhouette scores. The app also reports the Adjusted
 Rand Index (ARI), which measures agreement between the two cluster
 assignments. Cluster labels are arbitrary identifiers and do not correspond to
 health status.
+
+The notebook also compares silhouette scores before PCA (all standardized
+features) and after PCA (the retained components). Each algorithm is fitted
+independently in each feature space. The relative score change is
+`(score_after - score_before) / score_before`; it describes this run only and
+is not a statistical significance test.
 
 ## Reproducibility
 
