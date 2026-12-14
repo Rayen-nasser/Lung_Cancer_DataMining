@@ -1,5 +1,9 @@
 # Lung Cancer Data Mining
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://lungcancerdatamining-2ubf5tlxfpwdumtshknk6x.streamlit.app/)
+
+**▶ Live demo:** https://lungcancerdatamining-2ubf5tlxfpwdumtshknk6x.streamlit.app/
+
 An educational project for exploring a lung-cancer-related dataset with a
 Streamlit application and a Jupyter notebook. It includes dataset inspection,
 preprocessing, correlation analysis, principal component analysis (PCA), and
@@ -21,7 +25,7 @@ unsupervised clustering.
 
 ## Quick start
 
-Use Python 3.10 and install the pinned dependencies:
+Use Python 3.10+ and install the dependencies:
 
 ```powershell
 python -m venv .venv
